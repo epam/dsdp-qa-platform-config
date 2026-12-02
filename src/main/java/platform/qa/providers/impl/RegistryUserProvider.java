@@ -68,11 +68,9 @@ public class RegistryUserProvider implements AtomicOperation<User> {
     private Map<String, User> getRegistryUsersFromJson(String path, String namespace) {
         Map<String, User> users = ConfigurationUtils.uploadUserConfiguration(path, User.class);
         users.values().forEach(user -> {
-            user.setPassword(user.getLogin());
+            user.setPassword(user.getLogin() + "TesT1!");
             if (user.getRealm().startsWith("-"))
                 user.setRealm(namespace + user.getRealm());
-
-            updateRolesForAdminPortal(namespace, user);
         });
         return users;
     }

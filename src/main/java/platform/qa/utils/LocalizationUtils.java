@@ -5,10 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.log4j.Log4j2;
 import platform.qa.exceptions.LocalizationExceptions;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,7 +39,7 @@ public class LocalizationUtils {
     public JsonNode uploadLocalizationFile(String localizationFilePath) {
         byte[] jsonData = new byte[0];
         try {
-            jsonData = Files.readAllBytes(Paths.get(localizationFilePath));
+            jsonData = Files.readAllBytes(Path.of(localizationFilePath).normalize());
         } catch (IOException e) {
             throw new LocalizationExceptions.LocalizationFileLoadException(e);
         }
@@ -112,7 +111,7 @@ public class LocalizationUtils {
     private void loadLocalizationData(String localizationFilePath) {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            localizationData = mapper.readTree(new File(localizationFilePath));
+            localizationData = mapper.readTree(Path.of(localizationFilePath).normalize().toFile());
             log.info("Loaded localization data from: {}", localizationFilePath);
         } catch (IOException e) {
             log.error("Failed to load localization file: {}", localizationFilePath, e);

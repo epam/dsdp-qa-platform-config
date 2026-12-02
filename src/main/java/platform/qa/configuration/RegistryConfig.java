@@ -100,6 +100,7 @@ public class RegistryConfig {
   private Service notificationService;
   private Service formSubmissionValidation;
   private Service wiremock;
+  private Service inbucket;
   private Ceph fileDataCeph;
   private Ceph fileLowcodeCeph;
   private Ceph excerptCeph;
@@ -760,6 +761,16 @@ public class RegistryConfig {
     return wiremock;
   }
 
+  public Service getInbucket() {
+    if (inbucket != null) {
+      return inbucket;
+    }
+
+    inbucket =
+        OrchestratorServiceProvider.getService(orchestratorClient, configuration.getInbucket());
+    return inbucket;
+  }
+
   public Redis getRedis() {
     return getRedis(false);
   }
@@ -841,6 +852,7 @@ public class RegistryConfig {
 
   public String getLocalizationDataFromFlatJsonForSelectedLanguageByKey(String localizationKey) {
     return new LocalizationUtils()
-            .getLocalizationDataFromFlatJsonForSelectedLanguageByKey(localizationFilePath, local, localizationKey);
+        .getLocalizationDataFromFlatJsonForSelectedLanguageByKey(
+            localizationFilePath, local, localizationKey);
   }
 }

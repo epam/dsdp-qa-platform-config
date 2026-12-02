@@ -996,6 +996,61 @@ class RegistryConfigTest {
     verify(us, times(1)).refreshUserToken(any());
   }
 
+  @Test
+  void testGetInbucket_cached() throws Exception {
+    RegistryConfig rc = createRegistryConfig();
+
+    Service cached = mock(Service.class);
+    setField(rc, "inbucket", cached);
+
+    Service result = rc.getInbucket();
+
+    assertThat(result).isSameAs(cached);
+
+    try (MockedStatic<OrchestratorServiceProvider> mocked =
+        mockStatic(OrchestratorServiceProvider.class)) {
+      mocked.verifyNoInteractions();
+    }
+  }
+
+  @Test
+  void testGetInbucket_created() throws Exception {
+    RegistryConfig rc = createRegistryConfig();
+
+    Service created = mock(Service.class);
+
+    try (MockedStatic<OrchestratorServiceProvider> mocked =
+        mockStatic(OrchestratorServiceProvider.class)) {
+
+      mocked.when(() -> OrchestratorServiceProvider.getService(any(), any())).thenReturn(created);
+
+      Service result = rc.getInbucket();
+
+      assertThat(result).isSameAs(created);
+    }
+  }
+
+  @Test
+  void testGetInbucket_cachedAfterFirstCall() throws Exception {
+    RegistryConfig rc = createRegistryConfig();
+
+    Service created = mock(Service.class);
+
+    try (MockedStatic<OrchestratorServiceProvider> mocked =
+        mockStatic(OrchestratorServiceProvider.class)) {
+
+      mocked.when(() -> OrchestratorServiceProvider.getService(any(), any())).thenReturn(created);
+
+      Service first = rc.getInbucket();
+      Service second = rc.getInbucket();
+
+      assertThat(first).isSameAs(created);
+      assertThat(second).isSameAs(created);
+
+      mocked.verify(() -> OrchestratorServiceProvider.getService(any(), any()), times(1));
+    }
+  }
+
   /** Ceph getters mapping */
   private enum CephMethod {
     FILE_DATA("fileDataCeph", "getFileDataCeph"),

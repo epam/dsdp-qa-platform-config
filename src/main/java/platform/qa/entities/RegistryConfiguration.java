@@ -55,6 +55,7 @@ public class RegistryConfiguration {
     private ServiceConfiguration processWebserviceGateway;
     private ServiceConfiguration redis;
     private ServiceConfiguration wiremock;
+    private ServiceConfiguration inbucket;
     private CephBuckets ceph;
     private ServiceConfiguration notificationService;
     private ServiceConfiguration formSubmissionValidation;
